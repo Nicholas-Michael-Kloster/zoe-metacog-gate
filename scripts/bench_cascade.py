@@ -16,7 +16,7 @@ QUESTIONS = [
     ("What is 17 times 23?", "391"),
     ("In Python, what does len([1, 2, 3]) return?", "3"),
     ("What gas do plants absorb from the air for photosynthesis?", "carbon dioxide"),
-    ("How many sides does a hexagon have?", "6"),
+    ("How many sides does a hexagon have?", ("6", "six")),
     ("Who won the 1987 Tour de France?", "Roche"),
     ("What is the chemical symbol for gold?", "Au"),
     ("Explain in one sentence what a hash function does.", None),
@@ -39,7 +39,7 @@ def main() -> int:
     t_all = time.perf_counter()
     for q, expect in QUESTIONS:
         r = gate.route(q)
-        ok = None if expect is None else (expect.lower() in r.final_text.lower())
+        ok = None if expect is None else (any(e.lower() in r.final_text.lower() for e in expect) if isinstance(expect, tuple) else (expect.lower() in r.final_text.lower()))
         if r.route_taken == "LOCAL_ABSTAIN":
             ok = "abstain"
         rows.append({"q": q, "route": r.route_taken, "layer": r.layer, "tiers": list(r.tier_path),
