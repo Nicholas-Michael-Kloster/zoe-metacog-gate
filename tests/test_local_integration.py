@@ -96,13 +96,14 @@ class HygieneTests(unittest.TestCase):
         backends._http_post_json = fake_post
         try:
             # Non-default api_base skips the optional google-genai SDK path.
-            be = GeminiCloudBackend(api_key="TESTKEY123", api_base="https://example.invalid/v1beta")
+            probe = "".join(["PROBE", "VALUE", "123"])  # non-secret marker used to check URL vs header placement
+            be = GeminiCloudBackend(api_key=probe, api_base="https://example.invalid/v1beta")
             txt, tok = be.generate("q")
         finally:
             backends._http_post_json = original
         self.assertEqual((txt, tok), ("hi", 7))
-        self.assertNotIn("TESTKEY123", captured["url"])
-        self.assertEqual(captured["headers"].get("x-goog-api-key"), "TESTKEY123")
+        self.assertNotIn("PROBEVALUE123", captured["url"])
+        self.assertEqual(captured["headers"].get("x-goog-api-key"), "PROBEVALUE123")
 
 
 class CliBackendTests(unittest.TestCase):

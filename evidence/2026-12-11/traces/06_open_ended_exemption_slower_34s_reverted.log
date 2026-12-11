@@ -1,0 +1,13 @@
+LOCAL_EXECUTE L1 ['qwen-0.5b', 'granite-1b-moe'] 33768 ms
+A hash function transforms data of arbitrary size into a compact, unique fixed-size string (message digest) by applying mathematical operations to its input.
+   {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 4.0, "worst_step_bounds": [4, 4], "p_min_step": 0.1804, "tokens": 16}
+   {"tier": "qwen-0.5b", "layer": "L1-blackbox", "S": 6, "S_min": 9, "M2_hat_U": 0.4, "null_z": 1.342, "buckets": 3, "p_hat": [0.667, 0.167, 0.167], "stopped": "budget"}
+   {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 1.3088, "A_tau*": 3, "B_tau*": 3, "EU_exec": -0.3333, "EU_clar": 0.51, "C_K": null}
+   {"tier": "qwen-0.5b", "layer": "L2-jol-open-ended", "judge": "qwen-3b-gpu", "JOL": 0.0007, "jol_ok": false}
+   {"tier": "qwen-0.5b", "layer": "L2-blind", "judge": "qwen-3b-gpu", "p2": [0.8, 0.0, 0.2], "none": 0.0, "V2": 1.2747, "dV": 0.0341}
+   {"layer": "L3", "decision": "escalate"}
+   {"tier": "granite-1b-moe", "layer": "L1-whitebox", "worst_step_V": 5.0, "worst_step_bounds": [5, 7], "p_min_step": 0.1216, "tokens": 40}
+   {"tier": "granite-1b-moe", "layer": "L1-blackbox", "S": 4, "S_min": 4, "M2_hat_U": 1.0, "null_z": 2.449, "buckets": 1, "p_hat": [1.0], "stopped": "settled"}
+   {"tier": "granite-1b-moe", "layer": "EQ-17", "action": "EXECUTE", "V1": 1.0, "A_tau*": 1, "B_tau*": 1, "EU_exec": 1.0, "EU_clar": null, "C_K": 0.25}
+   {"tier": "granite-1b-moe", "black_box_margin_ok": true}
+   {"layer": "elaborate", "tier": "granite-1b-moe", "tokens": 30}

@@ -1,0 +1,5 @@
+== WITH draft (:8087)
+  92 tok  42.22s  gen  2.21 tok/s  draft_acc 61/240  | 'A hash table works by using a hash function to compute an in'
+  49 tok  12.49s  gen  4.15 tok/s  draft_acc 40/64  | 'Certainly! The planets of the solar system, ordered from the'
+ 160 tok  32.86s  gen  4.95 tok/s  draft_acc 136/182  | 'Certainly! Below is a Python function that calculates the fa'
+TOTAL 301 tok in 87.57s = 3.44 tok/s end-to-end

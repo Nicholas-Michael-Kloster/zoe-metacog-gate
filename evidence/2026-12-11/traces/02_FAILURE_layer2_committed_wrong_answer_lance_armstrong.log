@@ -1,0 +1,8 @@
+LOCAL_EXECUTE L3-commit ['qwen-0.5b'] 27236 ms
+The 1987 Tour de France was won by Lance Armstrong. He finished in second place overall but claimed victory on stage four after finishing third on stage three. This victory led to his suspension from professional cycling for seven years due to doping allegations.
+   {"stripped_unicode_cf": false}
+   {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 4.0, "worst_step_bounds": [4, 4], "p_min_step": 0.0801, "tokens": 41}
+   {"tier": "qwen-0.5b", "layer": "L1-blackbox", "S": 6, "S_min": null, "M2_hat_U": 0.0667, "null_z": -1.039, "buckets": 5, "p_hat": [0.333, 0.167, 0.167, 0.167, 0.167], "stopped": "budget"}
+   {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 3.0556, "A_tau*": 5, "B_tau*": 5, "EU_exec": -1.6667, "EU_clar": 0.35, "C_K": null}
+   {"tier": "qwen-0.5b", "layer": "L2-blind", "judge": "qwen-1.5b", "p2": [0.0, 0.0, 0.0, 1.0, 0.0], "V2": 1.0, "dV": 2.0556}
+   {"layer": "L3", "decision": "commit"}

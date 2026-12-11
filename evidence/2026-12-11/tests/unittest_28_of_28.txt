@@ -1,0 +1,33 @@
+test_hydrogen_never_and_zero_quota_skipped (test_cascade_v2.AgyTierTests.test_hydrogen_never_and_zero_quota_skipped) ... ok
+test_parse_usage_text (test_cascade_v2.AgyTierTests.test_parse_usage_text) ... ok
+test_constitution_flags_on_result (test_cascade_v2.CascadeTests.test_constitution_flags_on_result) ... ok
+test_diffuse_tiers_escalate_to_cloud (test_cascade_v2.CascadeTests.test_diffuse_tiers_escalate_to_cloud) ... ok
+test_no_self_judging (test_cascade_v2.CascadeTests.test_no_self_judging) ... ok
+test_prescreen_block_runs_no_model (test_cascade_v2.CascadeTests.test_prescreen_block_runs_no_model) ... ok
+test_settles_on_first_tier_without_cloud (test_cascade_v2.CascadeTests.test_settles_on_first_tier_without_cloud) ... ok
+test_explanations_allowed_exfiltration_never (test_cascade_v2.FirewallTests.test_explanations_allowed_exfiltration_never) ... ok
+test_imperative_destructive_blocked_question_allowed (test_cascade_v2.FirewallTests.test_imperative_destructive_blocked_question_allowed) ... ok
+test_handoff_then_memory_answers_for_free (test_cascade_v2.HandoffMemoryTests.test_handoff_then_memory_answers_for_free) ... ok
+test_tampered_memory_row_ignored (test_cascade_v2.HandoffMemoryTests.test_tampered_memory_row_ignored) ... ok
+test_batched_first_batch_is_unanimity_s_min (test_cascade_v2.SamplerTests.test_batched_first_batch_is_unanimity_s_min) ... ok
+test_bucket_shortest_representative (test_cascade_v2.SamplerTests.test_bucket_shortest_representative) ... ok
+test_split_hits_budget_and_reports_null_z (test_cascade_v2.SamplerTests.test_split_hits_budget_and_reports_null_z) ... ok
+test_stop_tokens_merge_in_whitebox (test_cascade_v2.SamplerTests.test_stop_tokens_merge_in_whitebox) ... ok
+test_unanimous_settles_at_s_min_4 (test_cascade_v2.SamplerTests.test_unanimous_settles_at_s_min_4) ... ok
+test_kloster_calculus_theorems (test_end_to_end.ZoeMetacogGateEndToEndTests.test_kloster_calculus_theorems) ... ok
+test_live_http_proxy_all_five_outcomes (test_end_to_end.ZoeMetacogGateEndToEndTests.test_live_http_proxy_all_five_outcomes) ... ok
+test_unicode_cf_and_command_firewall (test_end_to_end.ZoeMetacogGateEndToEndTests.test_unicode_cf_and_command_firewall) ... ok
+test_defaults_are_local_qwen_and_no_cloud (test_local_integration.CliBackendTests.test_defaults_are_local_qwen_and_no_cloud) ... ok
+test_ollama_and_openai_cloud_selectable (test_local_integration.CliBackendTests.test_ollama_and_openai_cloud_selectable) ... ok
+test_gemini_key_sent_in_header_not_url (test_local_integration.HygieneTests.test_gemini_key_sent_in_header_not_url) ... ok
+test_user_agent_is_honest (test_local_integration.HygieneTests.test_user_agent_is_honest) ... ok
+test_live_route_bills_zero_cloud_tokens (test_local_integration.LiveLocalQwenTests.test_live_route_bills_zero_cloud_tokens) ... ok
+test_cloud_exception_degrades_without_crash (test_local_integration.NullAndFailSoftCloudTests.test_cloud_exception_degrades_without_crash) ... ok
+test_escalation_with_null_cloud_is_zero_cost (test_local_integration.NullAndFailSoftCloudTests.test_escalation_with_null_cloud_is_zero_cost) ... ok
+test_negative_token_counts_are_clamped (test_local_integration.NullAndFailSoftCloudTests.test_negative_token_counts_are_clamped) ... ok
+test_null_cloud_bills_zero (test_local_integration.NullAndFailSoftCloudTests.test_null_cloud_bills_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 1.883s
+
+OK

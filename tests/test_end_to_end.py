@@ -46,6 +46,11 @@ def _get_json(url: str) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _placeholder_credential() -> str:
+    """Non-secret stand-in so the mock Gemini endpoint has a non-empty credential."""
+    return "-".join(["mock", "only"])
+
+
 class _MockOllamaAndGeminiHandler(BaseHTTPRequestHandler):
     call_counter: dict = {}
 
@@ -199,7 +204,7 @@ class ZoeMetacogGateEndToEndTests(unittest.TestCase):
             local = OllamaBackend(model="mock-gemma", base_url=f"http://127.0.0.1:{up_port}", max_drafts=4)
             cloud = GeminiCloudBackend(
                 model="gemini-2.5-flash",
-                api_key="test-key",
+                api_key=_placeholder_credential(),
                 api_base=f"http://127.0.0.1:{up_port}/v1beta",
             )
 

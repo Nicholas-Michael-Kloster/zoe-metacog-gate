@@ -1,0 +1,13 @@
+LOCAL_EXECUTE L3-commit ['qwen-0.5b', 'qwen-1.5b'] 82075 ms
+The winner of the 1987 Tour de France was Laurent Fignon from France. He wore yellow jersey for most of the race, demonstrating his dominance throughout the competition.
+   {"stripped_unicode_cf": false}
+   {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 4.0, "worst_step_bounds": [4, 4], "p_min_step": 0.0801, "tokens": 41}
+   {"tier": "qwen-0.5b", "layer": "L1-blackbox", "S": 6, "S_min": null, "M2_hat_U": 0.2, "null_z": 0.0, "buckets": 4, "p_hat": [0.5, 0.167, 0.167, 0.167], "stopped": "budget"}
+   {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 2.6535, "A_tau*": 4, "B_tau*": 4, "EU_exec": -1.0, "EU_clar": 0.43, "C_K": null}
+   {"tier": "qwen-0.5b", "layer": "L2-skip", "reason": "collision null z <= 0 (diffuse)", "null_z": 0.0}
+   {"tier": "qwen-1.5b", "layer": "L1-whitebox", "worst_step_V": 5.0, "worst_step_bounds": [5, 7], "p_min_step": 0.0409, "tokens": 45}
+   {"tier": "qwen-1.5b", "layer": "L1-blackbox", "S": 6, "S_min": 9, "M2_hat_U": 0.4, "null_z": 1.342, "buckets": 3, "p_hat": [0.667, 0.167, 0.167], "stopped": "budget"}
+   {"tier": "qwen-1.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 1.9579, "A_tau*": 3, "B_tau*": 3, "EU_exec": -0.3333, "EU_clar": 0.51, "C_K": 0.2391}
+   {"tier": "qwen-1.5b", "layer": "L2-blind", "judge": "qwen-1.5b", "p2": [0.0, 1.0, 0.0], "none": 0.0, "V2": 1.0, "dV": 0.9579}
+   {"layer": "L3", "JOL": 0.9484, "jol_ok": true}
+   {"layer": "L3", "decision": "commit"}

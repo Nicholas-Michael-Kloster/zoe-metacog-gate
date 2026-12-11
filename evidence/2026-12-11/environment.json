@@ -1,0 +1,67 @@
+{
+  "collected_at": "2026-12-11T15:59:38-0600",
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz",
+    "cores": "8",
+    "ram_gib": "30",
+    "gpu_vulkan": "Available devices:\n  Vulkan0: Intel(R) Iris(R) Xe Graphics (TGL GT2) (23499 MiB, 6648 MiB free)",
+    "kernel": "7.0.0-48-generic"
+  },
+  "software": {
+    "python": "3.14.4",
+    "transformers_torch": "5.18.0 2.14.1+cpu",
+    "llama_cpp": "version: 1.1.1-dev (build 13171, commit 88405c1af)\nbuilt with GNU 11.4.0 for Linux x86_64"
+  },
+  "git_commits": {
+    "zoe-metacog-gate": "b679193e48363d2c2da1d286773603d3aea6d2ce",
+    "zoe-voice": "b2927720a513326bf2ebd063c16dd34e87393852",
+    "nuclide-research.com": "a2bce8f610c2f7e48bc4477482c4f58aa0072ebe",
+    "Zoe": "fc06890d928627b6ea1c533e7fdccb0f1214a05b"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct (HF safetensors, :8080)": [
+      {
+        "path": "/home/cowboy/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775/model.safetensors",
+        "bytes": 988097824,
+        "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      }
+    ],
+    "qwen2.5-1.5b-instruct (:8082)": [
+      {
+        "path": "/media/cowboy/research/models/Qwen2.5-1.5B-Instruct/model.safetensors",
+        "bytes": 3087467144,
+        "sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+      }
+    ],
+    "granite-3.1-1b-a400m-instruct (:8084)": [
+      {
+        "path": "/home/cowboy/models/granite-3.1-1b-a400m-instruct/model.safetensors",
+        "bytes": 2669283096,
+        "sha256": "ac02591061f1344027a7e7b11dbb4143f75f166c47dc09b742f5de3ab1dde1d1"
+      }
+    ],
+    "qwen2.5-3b-instruct-q4_k_m.gguf (:8086)": [
+      {
+        "path": "/media/cowboy/research/GEM/zoe-local-llm/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+        "bytes": 2104932768,
+        "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
+      }
+    ],
+    "qwen2.5-0.5b-instruct-q8_0.gguf (draft, :8086)": [
+      {
+        "path": "/home/cowboy/models/qwen2.5-0.5b-gguf/qwen2.5-0.5b-instruct-q8_0.gguf",
+        "bytes": 675710816,
+        "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e"
+      }
+    ]
+  },
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  }
+}

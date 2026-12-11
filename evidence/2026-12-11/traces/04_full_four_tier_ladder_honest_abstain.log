@@ -1,0 +1,31 @@
+== What is the capital of France?
+LOCAL_EXECUTE L1 ['qwen-0.5b'] 2235 ms
+  -> The capital of France is Paris.
+     {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 1.0, "worst_step_bounds": [1, 1], "p_min_step": 0.9772, "tokens": 8, "a_tau_h1": 1, "a_tau_h2": 1, "fork_evals": 2, "delayed_fork": false}
+     {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "EXECUTE", "V1": 1.0, "A_tau*": 1, "B_tau*": 1, "EU_exec": 0.76, "EU_clar": null, "C_K": null}
+== Who won the 1987 Tour de France?
+LOCAL_ABSTAIN abstain ['qwen-0.5b', 'granite-1b-moe', 'qwen-1.5b', 'qwen-3b-gpu'] 170237 ms
+  -> I could not settle this locally and no subscription model is available right now, so I would rather not guess. Could you add detail or a source?
+     {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 4.0, "worst_step_bounds": [4, 4], "p_min_step": 0.0801, "tokens": 41}
+     {"tier": "qwen-0.5b", "layer": "L1-blackbox", "S": 6, "S_min": null, "M2_hat_U": 0.2, "null_z": 0.0, "buckets": 4, "p_hat": [0.5, 0.167, 0.167, 0.167], "stopped": "budget"}
+     {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 3.0333, "A_tau*": 4, "B_tau*": 4, "EU_exec": -1.0, "EU_clar": 0.43, "C_K": null}
+     {"tier": "qwen-0.5b", "layer": "L2-skip", "reason": "collision null z <= 0 (diffuse)", "null_z": 0.0}
+     {"tier": "granite-1b-moe", "layer": "L1-whitebox", "worst_step_V": 5.0, "worst_step_bounds": [5, 9], "p_min_step": 0.0513, "tokens": 34}
+     {"tier": "granite-1b-moe", "layer": "L1-blackbox", "S": 6, "S_min": null, "M2_hat_U": 0.0, "null_z": -1.581, "buckets": 6, "p_hat": [0.167, 0.167, 0.167, 0.167, 0.167, 0.167], "stopped": "budget"}
+     {"tier": "granite-1b-moe", "layer": "EQ-17", "action": "ABSTAIN", "V1": 2.4598, "A_tau*": 6, "B_tau*": 6, "EU_exec": -2.3333, "EU_clar": null, "C_K": 0.1667}
+     {"tier": "granite-1b-moe", "layer": "L2-skip", "reason": "collision null z <= 0 (diffuse)", "null_z": -1.581}
+     {"tier": "qwen-1.5b", "layer": "L1-whitebox", "worst_step_V": 5.0, "worst_step_bounds": [5, 7], "p_min_step": 0.0409, "tokens": 45}
+     {"tier": "qwen-1.5b", "layer": "L1-blackbox", "S": 6, "S_min": null, "M2_hat_U": 0.2, "null_z": 0.0, "buckets": 4, "p_hat": [0.5, 0.167, 0.167, 0.167], "stopped": "budget"}
+     {"tier": "qwen-1.5b", "layer": "EQ-17", "action": "CLARIFY", "V1": 1.8855, "A_tau*": 4, "B_tau*": 4, "EU_exec": -1.0, "EU_clar": 0.43, "C_K": 0.4444}
+     {"tier": "qwen-1.5b", "layer": "L2-skip", "reason": "collision null z <= 0 (diffuse)", "null_z": 0.0}
+     {"tier": "qwen-3b-gpu", "layer": "L1-whitebox", "worst_step_V": 2.0, "worst_step_bounds": [2, 2], "p_min_step": 0.3099, "tokens": 21}
+     {"tier": "qwen-3b-gpu", "layer": "L1-blackbox", "S": 6, "S_min": 21, "M2_hat_U": 0.4, "null_z": 0.548, "buckets": 2, "p_hat": [0.5, 0.5], "stopped": "budget"}
+     {"tier": "qwen-3b-gpu", "layer": "EQ-17", "action": "CLARIFY", "V1": 1.8684, "A_tau*": 2, "B_tau*": 2, "EU_exec": -1.0, "EU_clar": 0.59, "C_K": 0.1667}
+     {"tier": "qwen-3b-gpu", "layer": "L2-skip", "reason": "no independent judge (top local tier)"}
+== In Python, what does len([1, 2, 3]) return?
+LOCAL_EXECUTE L1 ['qwen-0.5b'] 29409 ms
+  -> The `len()` function in Python returns the number of items in an iterable, which is `[1, 2, 3]` here.  So, `len([1, 2, 3])` returns `3`.
+     {"tier": "qwen-0.5b", "layer": "L1-whitebox", "worst_step_V": 3.0, "worst_step_bounds": [3, 3], "p_min_step": 0.0751, "tokens": 50}
+     {"tier": "qwen-0.5b", "layer": "L1-blackbox", "S": 4, "S_min": 4, "M2_hat_U": 1.0, "null_z": 2.449, "buckets": 1, "p_hat": [1.0], "stopped": "settled"}
+     {"tier": "qwen-0.5b", "layer": "EQ-17", "action": "EXECUTE", "V1": 1.0, "A_tau*": 1, "B_tau*": 1, "EU_exec": 1.0, "EU_clar": null, "C_K": null}
+     {"tier": "qwen-0.5b", "black_box_margin_ok": true}

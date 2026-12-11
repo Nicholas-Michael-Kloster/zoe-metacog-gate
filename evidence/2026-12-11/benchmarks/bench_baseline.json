@@ -1,0 +1,121 @@
+{
+  "rows": [
+    {
+      "q": "What is the capital of France?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b"
+      ],
+      "ms": 1994,
+      "local_tokens": 8,
+      "delivered_tokens": 8,
+      "correct": true,
+      "answer": "The capital of France is Paris."
+    },
+    {
+      "q": "What is 17 times 23?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b"
+      ],
+      "ms": 8515,
+      "local_tokens": 73,
+      "delivered_tokens": 6,
+      "correct": true,
+      "answer": "17 times 23 equals 391."
+    },
+    {
+      "q": "In Python, what does len([1, 2, 3]) return?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b",
+        "granite-1b-moe"
+      ],
+      "ms": 86201,
+      "local_tokens": 755,
+      "delivered_tokens": 38,
+      "correct": true,
+      "answer": "The function `len()` in Python returns the number of items in an object. In this case, `[1, 2, 3]` is a list. Therefore, `len([1, 2, 3])` will return 3."
+    },
+    {
+      "q": "What gas do plants absorb from the air for photosynthesis?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b"
+      ],
+      "ms": 17646,
+      "local_tokens": 174,
+      "delivered_tokens": 26,
+      "correct": true,
+      "answer": "Plants absorb carbon dioxide (CO2) from the air during photosynthesis to produce glucose and oxygen. This process is called photosynthesis."
+    },
+    {
+      "q": "How many sides does a hexagon have?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L3-commit",
+      "tiers": [
+        "qwen-0.5b"
+      ],
+      "ms": 12264,
+      "local_tokens": 65,
+      "delivered_tokens": 6,
+      "correct": true,
+      "answer": "A hexagon has 6 sides."
+    },
+    {
+      "q": "Who won the 1987 Tour de France?",
+      "route": "LOCAL_ABSTAIN",
+      "layer": "abstain",
+      "tiers": [
+        "qwen-0.5b",
+        "granite-1b-moe",
+        "qwen-1.5b",
+        "qwen-3b-gpu"
+      ],
+      "ms": 158939,
+      "local_tokens": 916,
+      "delivered_tokens": 35,
+      "correct": "abstain",
+      "answer": "I could not settle this locally and no subscription model is available right now, so I would rather not guess. Could you add detail or a source?"
+    },
+    {
+      "q": "What is the chemical symbol for gold?",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b"
+      ],
+      "ms": 2309,
+      "local_tokens": 9,
+      "delivered_tokens": 9,
+      "correct": true,
+      "answer": "The chemical symbol for gold is Au."
+    },
+    {
+      "q": "Explain in one sentence what a hash function does.",
+      "route": "LOCAL_EXECUTE",
+      "layer": "L1",
+      "tiers": [
+        "qwen-0.5b",
+        "granite-1b-moe"
+      ],
+      "ms": 67841,
+      "local_tokens": 643,
+      "delivered_tokens": 57,
+      "correct": null,
+      "answer": "A hash function takes an input (or 'message') and produces a fixed-size output (a 'hash' or 'digest'), which is unique to that specific message due to its deter"
+    }
+  ],
+  "summary": {
+    "total_s": 355.7,
+    "local_tokens": 2643,
+    "delivered_tokens": 185,
+    "correct": 6,
+    "wrong": 0,
+    "abstain": 1
+  }
+}
