@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zoe-metacog-gate"
+version = "1.0.0"
+description = "$0-First Local-to-Cloud LLM Router, RAG Citation-Collapse Auditor, and Bicameral Tool Firewall powered by Operational Metacognition (kloster_calculus)."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+  { name = "Nicholas Michael Kloster" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+fast = ["numpy>=1.24"]
+gemini = ["google-genai>=1.0.0"]
+
+[project.scripts]
+zoe-gate = "zoe_gate.__main__:main"
