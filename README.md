@@ -1,5 +1,7 @@
 # Zoe Metacognition Gate (`zoe-metacog-gate`)
 
+![](https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey)
+
 Zoe's local-first router. Free local models answer first; Operational Metacognition math
 decides whether an answer is settled, needs a clarifying question, must be blocked, or has to
 climb to a stronger model. Subscription quota (Antigravity) is spent only when every local tier
