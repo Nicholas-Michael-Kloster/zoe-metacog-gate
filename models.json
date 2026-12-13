@@ -86,7 +86,7 @@
     "model": "Qwen/Qwen4-35B-A3B",
     "license": "Apache-2.0",
     "context_tokens": 1048576,
-    "active_ctx_tokens": 65536,
+    "active_ctx_tokens": 32768,
     "command": [
       "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
       "-m",
@@ -97,10 +97,8 @@
       "127.0.0.1",
       "--port",
       "8088",
-      "-ngl",
-      "99",
       "-c",
-      "65536",
+      "32768",
       "--lazy-mode",
       "auto",
       "-md",
@@ -110,6 +108,6 @@
       "--spec-draft-p-min",
       "0.6"
     ],
-    "notes": "Qwen4-35B-A3B (3B active MoE + 20.5B NVMe PLE n-gram table) with built-in MTP speculative decoding."
+    "notes": "Qwen4-35B-A3B (3B active MoE + 20.5B NVMe PLE n-gram table) with Vulkan auto-fit and built-in MTP speculative decoding."
   }
 }
