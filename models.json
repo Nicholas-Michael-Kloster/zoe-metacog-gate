@@ -75,6 +75,8 @@
       "gguf": "/home/cowboy/research/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
       "llama_server": "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
       "llama_args": [
+        "-np",
+        "1",
         "-ngl",
         "0",
         "--no-warmup",
@@ -82,14 +84,12 @@
         "24576",
         "--lazy-mode",
         "auto",
-        "-md",
-        "/home/cowboy/research/models/qwen4-35b-a3b/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",
+        "--spec-type",
+        "draft-mtp",
         "--spec-draft-n-max",
-        "3",
-        "--spec-draft-p-min",
-        "0.6"
+        "3"
       ],
-      "note": "Apache-2.0 Qwen4-35B-A3B (3B active MoE + 20.5B NVMe lazy-loaded PLE n-gram table, 1M native context, 0.22 GiB dflash MTP speculative drafter in background.slice). Top local $0 tier before paid cloud escalation."
+      "note": "Apache-2.0 Qwen4-35B-A3B (3B active MoE + 20.5B NVMe lazy-loaded PLE n-gram table, 1M native context, built-in blk.40.nextn draft-mtp speculative decoding in background.slice). Top local $0 tier before paid cloud escalation."
     }
   ],
   "subscription_tier": {
