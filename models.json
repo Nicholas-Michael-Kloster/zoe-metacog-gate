@@ -64,6 +64,32 @@
       ],
       "spec_note": "Speculative decoding with a Qwen2.5-0.5B Q8 draft: measured 5.94 vs 4.69 tok/s end-to-end (1.27x, 1.48x on code). Aggressive drafting (n-max 8, p-min 0) was slower (3.44 tok/s) on this bandwidth-bound iGPU.",
       "note": "Strongest local tier: 4-bit 3B on the Intel Iris Xe GPU via Vulkan (about 6.5 tok/s). Default independent judge."
+    },
+    {
+      "name": "qwen4-35b-a3b-mtp",
+      "kind": "llamacpp",
+      "model": "Qwen/Qwen4-35B-A3B",
+      "port": 8088,
+      "family": "qwen4",
+      "optional": true,
+      "gguf": "/home/cowboy/research/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+      "llama_server": "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
+      "llama_args": [
+        "-ngl",
+        "0",
+        "--no-warmup",
+        "-c",
+        "24576",
+        "--lazy-mode",
+        "auto",
+        "-md",
+        "/home/cowboy/research/models/qwen4-35b-a3b/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-p-min",
+        "0.6"
+      ],
+      "note": "Apache-2.0 Qwen4-35B-A3B (3B active MoE + 20.5B NVMe lazy-loaded PLE n-gram table, 1M native context, 0.22 GiB dflash MTP speculative drafter in background.slice). Top local $0 tier before paid cloud escalation."
     }
   ],
   "subscription_tier": {
@@ -78,36 +104,5 @@
       "hydrogen"
     ],
     "note": "agy --print in plan mode, low effort, sandboxed. Skips any family at 0% in `agy usage`."
-  },
-  "qwen4-35b-a3b-mtp": {
-    "name": "qwen4-35b-a3b-mtp",
-    "kind": "llamacpp",
-    "port": 8088,
-    "model": "Qwen/Qwen4-35B-A3B",
-    "license": "Apache-2.0",
-    "context_tokens": 1048576,
-    "active_ctx_tokens": 32768,
-    "command": [
-      "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
-      "-m",
-      "/home/cowboy/research/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
-      "--alias",
-      "Qwen/Qwen4-35B-A3B",
-      "--host",
-      "127.0.0.1",
-      "--port",
-      "8088",
-      "-c",
-      "32768",
-      "--lazy-mode",
-      "auto",
-      "-md",
-      "/home/cowboy/research/models/qwen4-35b-a3b/mtp-Qwen4-35B-A3B-Q4_K.gguf",
-      "--spec-draft-n-max",
-      "3",
-      "--spec-draft-p-min",
-      "0.6"
-    ],
-    "notes": "Qwen4-35B-A3B (3B active MoE + 20.5B NVMe PLE n-gram table) with Vulkan auto-fit and built-in MTP speculative decoding."
   }
 }
