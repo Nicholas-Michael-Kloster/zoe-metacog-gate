@@ -3,27 +3,113 @@
   "local_server_script": "/home/cowboy/zoe-voice/zoe_local_llm_server.py",
   "python": "/home/cowboy/security-tools/bin/python3",
   "local_tiers": [
-    {"name": "qwen-0.5b", "model": "Qwen/Qwen2.5-0.5B-Instruct", "port": 8080, "family": "qwen", "shared": true,
-     "note": "Shared with Zoe voice/chat; the gate never switches its model, it skips the tier if another model is active."},
-    {"name": "granite-1b-moe", "model": "ibm-granite/granite-3.1-1b-a400m-instruct", "port": 8084, "family": "granite", "dtype": "float32",
-     "note": "IBM MoE, 400M active params: fast second opinion from a different family (THM-15 diversity)."},
-    {"name": "qwen-1.5b", "model": "Qwen/Qwen2.5-1.5B-Instruct", "port": 8082, "family": "qwen", "dtype": "float32",
-     "note": "Strongest resident local tier; also the default Layer 2 judge."},
-    {"name": "smollm2-1.7b", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "port": 8085, "family": "smollm", "dtype": "bfloat16",
-     "optional": true, "note": "Hugging Face family; bfloat16 to save RAM. Optional (not auto-started)."},
-    {"name": "qwen-3b-gpu", "kind": "llamacpp", "model": "Qwen/Qwen2.5-3B-Instruct-GGUF", "port": 8086, "family": "qwen",
-     "gguf": "/media/cowboy/research/GEM/zoe-local-llm/models/qwen2.5-3b-instruct-q4_k_m.gguf",
-     "llama_server": "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
-     "llama_args": ["-ngl", "99", "-c", "8192", "-np", "4",
-                    "-md", "/home/cowboy/models/qwen2.5-0.5b-gguf/qwen2.5-0.5b-instruct-q8_0.gguf",
-                    "--spec-type", "draft-simple", "-ngld", "99", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0.6"],
-     "spec_note": "Speculative decoding with a Qwen2.5-0.5B Q8 draft: measured 5.94 vs 4.69 tok/s end-to-end (1.27x, 1.48x on code). Aggressive drafting (n-max 8, p-min 0) was slower (3.44 tok/s) on this bandwidth-bound iGPU.",
-     "note": "Strongest local tier: 4-bit 3B on the Intel Iris Xe GPU via Vulkan (about 6.5 tok/s). Default independent judge."}
+    {
+      "name": "qwen-0.5b",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "port": 8080,
+      "family": "qwen",
+      "shared": true,
+      "note": "Shared with Zoe voice/chat; the gate never switches its model, it skips the tier if another model is active."
+    },
+    {
+      "name": "granite-1b-moe",
+      "model": "ibm-granite/granite-3.1-1b-a400m-instruct",
+      "port": 8084,
+      "family": "granite",
+      "dtype": "float32",
+      "note": "IBM MoE, 400M active params: fast second opinion from a different family (THM-15 diversity)."
+    },
+    {
+      "name": "qwen-1.5b",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "port": 8082,
+      "family": "qwen",
+      "dtype": "float32",
+      "note": "Strongest resident local tier; also the default Layer 2 judge."
+    },
+    {
+      "name": "smollm2-1.7b",
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "port": 8085,
+      "family": "smollm",
+      "dtype": "bfloat16",
+      "optional": true,
+      "note": "Hugging Face family; bfloat16 to save RAM. Optional (not auto-started)."
+    },
+    {
+      "name": "qwen-3b-gpu",
+      "kind": "llamacpp",
+      "model": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "port": 8086,
+      "family": "qwen",
+      "gguf": "/media/cowboy/research/GEM/zoe-local-llm/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+      "llama_server": "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
+      "llama_args": [
+        "-ngl",
+        "99",
+        "-c",
+        "8192",
+        "-np",
+        "4",
+        "-md",
+        "/home/cowboy/models/qwen2.5-0.5b-gguf/qwen2.5-0.5b-instruct-q8_0.gguf",
+        "--spec-type",
+        "draft-simple",
+        "-ngld",
+        "99",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-p-min",
+        "0.6"
+      ],
+      "spec_note": "Speculative decoding with a Qwen2.5-0.5B Q8 draft: measured 5.94 vs 4.69 tok/s end-to-end (1.27x, 1.48x on code). Aggressive drafting (n-max 8, p-min 0) was slower (3.44 tok/s) on this bandwidth-bound iGPU.",
+      "note": "Strongest local tier: 4-bit 3B on the Intel Iris Xe GPU via Vulkan (about 6.5 tok/s). Default independent judge."
+    }
   ],
   "subscription_tier": {
     "name": "antigravity",
-    "models": ["gemini-4-neon-low", "gemini-4-carbon-low", "claude-sonnet-5-5-low", "claude-opus-5-5-low"],
-    "never": ["hydrogen"],
+    "models": [
+      "gemini-4-neon-low",
+      "gemini-4-carbon-low",
+      "claude-sonnet-5-5-low",
+      "claude-opus-5-5-low"
+    ],
+    "never": [
+      "hydrogen"
+    ],
     "note": "agy --print in plan mode, low effort, sandboxed. Skips any family at 0% in `agy usage`."
+  },
+  "qwen4-35b-a3b-mtp": {
+    "name": "qwen4-35b-a3b-mtp",
+    "kind": "llamacpp",
+    "port": 8088,
+    "model": "Qwen/Qwen4-35B-A3B",
+    "license": "Apache-2.0",
+    "context_tokens": 1048576,
+    "active_ctx_tokens": 65536,
+    "command": [
+      "/home/cowboy/bin/llama.cpp/vulkan-x64/llama-b13171/llama-server",
+      "-m",
+      "/home/cowboy/research/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+      "--alias",
+      "Qwen/Qwen4-35B-A3B",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "8088",
+      "-ngl",
+      "99",
+      "-c",
+      "65536",
+      "--lazy-mode",
+      "auto",
+      "-md",
+      "/home/cowboy/research/models/qwen4-35b-a3b/mtp-Qwen4-35B-A3B-Q4_K.gguf",
+      "--spec-draft-n-max",
+      "3",
+      "--spec-draft-p-min",
+      "0.6"
+    ],
+    "notes": "Qwen4-35B-A3B (3B active MoE + 20.5B NVMe PLE n-gram table) with built-in MTP speculative decoding."
   }
 }
