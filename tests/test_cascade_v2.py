@@ -14,7 +14,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from zoe_gate import kloster_calculus as kc  # noqa: E402
 from zoe_gate.cascade import ZoeGateV2, draft_allowed, is_question, prescreen_prompt  # noqa: E402
 from zoe_gate.handoff import AnswerMemory, HandoffTier, pending_handoffs, record_answer  # noqa: E402
-from zoe_gate.sampler import bucket_drafts, sample_until_settled, worst_step_semantic_volume  # noqa: E402
+from zoe_gate.sampler import (  # noqa: E402
+    bucket_drafts,
+    extract_whitebox_control_signal,
+    sample_until_settled,
+    worst_step_semantic_volume,
+)
 from zoe_gate.tiers import AgyTier, model_family, parse_usage_json  # noqa: E402
 
 
@@ -90,6 +95,66 @@ class SamplerTests(unittest.TestCase):
         v, _bounds, p_min = worst_step_semantic_volume(content)
         self.assertLessEqual(v, 1.30)
         self.assertGreater(p_min, 0.75)
+
+    def test_whitebox_topk16_pigeonhole_and_schur_bounds(self):
+        import math
+
+        self.assertTrue(kc.pigeonhole_top_k_exact(16, 0.16))
+        self.assertFalse(kc.pigeonhole_top_k_exact(5, 0.16))
+
+        # Top-16 with large residual tail p_tail = 0.25 > 0.16: Pigeonhole proves A_0.16 == 1 exact!
+        head_16 = [0.60] + [0.01] * 15
+        self.assertEqual(kc.top_k_accessible_volume_bounds(head_16, 0.16), (1, 1))
+
+        # 1-Lipschitz normalized Brier divergence bounds when r is supported on top-K
+        ref_16 = [1.0] + [0.0] * 15
+        dk_b = kc.normalized_brier_tail_bounds(head_16, ref_16, vocab_size=248_320)
+        self.assertTrue(dk_b["ref_supported_on_topk"])
+        self.assertEqual(dk_b["lipschitz_l1_constant"], 1.0)
+        self.assertLessEqual(dk_b["dk_lower"], dk_b["dk_upper"])
+
+        content = [
+            {
+                "token": "Paris",
+                "top_logprobs": [{"token": f"t{i}", "logprob": math.log(p)} for i, p in enumerate(head_16)],
+            }
+        ]
+        sig = extract_whitebox_control_signal(content, tau=0.16, phi4_min=0.60, vocab_size=248_320)
+        self.assertIsNotNone(sig)
+        self.assertTrue(sig["pigeonhole_exact"])
+        self.assertTrue(sig["all_steps_exact"])
+        self.assertEqual(sig["a_tau_bounds"], [1, 1])
+        self.assertTrue(sig["sharp_unique_commit"])
+        self.assertGreaterEqual(sig["phi4_min_step_bounds"][0], 0.60)
+        self.assertLess(sig["phi4_min_step_bounds"][1], 0.6001)
+
+    def test_cascade_whitebox_requests_top_k_16_and_records_control_signal(self):
+        import math
+
+        seen_top_k = []
+        head_16 = [0.85] + [0.005] * 15
+
+        class WhiteBoxMockTier(MockTier):
+            supports_next_dist = False
+
+            def generate_logprobs(self, prompt, top_k=16, system_prompt=None, max_tokens=None):
+                seen_top_k.append(top_k)
+                content = [
+                    {
+                        "token": "Paris",
+                        "top_logprobs": [{"token": f"t{i}", "logprob": math.log(p)} for i, p in enumerate(head_16)],
+                    }
+                ]
+                return "Paris.", content, 2
+
+        g = ZoeGateV2([WhiteBoxMockTier("wb", ["Paris."])], [], core_mode=False)
+        res = g.route("What is the capital of France?")
+        self.assertEqual(seen_top_k, [16])
+        self.assertEqual(res.route_taken, "LOCAL_EXECUTE")
+        l1 = next(s for s in res.trace if s.get("layer") == "L1-whitebox")
+        self.assertEqual(l1["whitebox_top_k"], 16)
+        self.assertTrue(l1["whitebox_control"]["pigeonhole_exact"])
+        self.assertEqual(l1["whitebox_control"]["a_tau_bounds"], [1, 1])
 
 
 class FirewallTests(unittest.TestCase):

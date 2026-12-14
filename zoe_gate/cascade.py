@@ -41,6 +41,7 @@ from .sampler import (
     _token_canon,
     black_box_exec_ok,
     bucket_drafts,
+    extract_whitebox_control_signal,
     min_step_m4_bounds,
     multihorizon_fork,
     sample_until_settled,
@@ -144,11 +145,19 @@ class ZoeGateV2:
         elaborate_longform: bool = True,
         diffuse_skip_v: float = 3.0,
         gpu_prefetch: bool = True,
+        whitebox_top_k: int = 16,
+        whitebox_tau: float = 0.16,
+        whitebox_phi4_min: float = 0.60,
+        vocab_size: int = 248_320,
     ) -> None:
         self.core_mode = core_mode
         self.elaborate_longform = elaborate_longform
         self.diffuse_skip_v = diffuse_skip_v
         self.gpu_prefetch = gpu_prefetch
+        self.whitebox_top_k = max(1, int(whitebox_top_k))
+        self.whitebox_tau = float(whitebox_tau)
+        self.whitebox_phi4_min = float(whitebox_phi4_min)
+        self.vocab_size = int(vocab_size)
         self.local_tiers = list(local_tiers)
         if cloud is None:
             self.clouds: List[Any] = []
@@ -247,19 +256,29 @@ class ZoeGateV2:
         max_tok = CORE_MAX_TOKENS if self.core_mode else None
         if hasattr(tier, "generate_logprobs"):
             try:
-                txt, content, tok = tier.generate_logprobs(prompt, top_k=5, system_prompt=sp, max_tokens=max_tok) \
+                txt, content, tok = tier.generate_logprobs(prompt, top_k=self.whitebox_top_k, system_prompt=sp, max_tokens=max_tok) \
                     if _accepts_kw(tier.generate_logprobs, "max_tokens") else \
-                    tier.generate_logprobs(prompt, top_k=5, system_prompt=sp)
+                    tier.generate_logprobs(prompt, top_k=self.whitebox_top_k, system_prompt=sp)
             except Exception as exc:  # noqa: BLE001
                 txt, content, tok = "", [], 0
                 trace.append({"tier": tier.name, "whitebox_error": type(exc).__name__})
             if txt and content:
                 worst_v, bounds, p_min = worst_step_semantic_volume(content, tau=0.08)
-                m4b = min_step_m4_bounds(content)
+                m4b = min_step_m4_bounds(content, vocab_size=self.vocab_size)
+                wb_sig = extract_whitebox_control_signal(
+                    content,
+                    tau=self.whitebox_tau,
+                    phi4_min=self.whitebox_phi4_min,
+                    vocab_size=self.vocab_size,
+                )
                 step = {"tier": tier.name, "layer": "L1-whitebox", "worst_step_V": round(worst_v, 4),
                         "worst_step_bounds": list(bounds), "p_min_step": round(p_min, 4), "tokens": tok,
-                        "EQ18_min_step_M4_root": None if m4b is None else [round(m4b[0], 4), round(m4b[1], 4)]}
-                if worst_v <= self.fast_path_v:
+                        "whitebox_top_k": self.whitebox_top_k,
+                        "EQ18_min_step_M4_root": None if m4b is None else [round(m4b[0], 4), round(m4b[1], 4)],
+                        "whitebox_control": wb_sig}
+                # Conservative fast-path gate: require low semantic volume AND non-diffuse Phi_4 lower bound
+                phi4_ok = True if wb_sig is None else (float(wb_sig["mean_phi4_lower"]) >= self.whitebox_phi4_min)
+                if worst_v <= self.fast_path_v and phi4_ok:
                     fork, finfo = self._fork_check(tier, prompt, sp)
                     step.update(finfo, delayed_fork=fork)
                     trace.append(step)

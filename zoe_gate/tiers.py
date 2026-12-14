@@ -100,7 +100,7 @@ class LocalTier:
         usage = resp.get("usage") or {}
         return txt, int(usage.get("completion_tokens") or estimate_tokens(txt))
 
-    def generate_logprobs(self, prompt: str, *, top_k: int = 5,
+    def generate_logprobs(self, prompt: str, *, top_k: int = 16,
                           system_prompt: Optional[str] = None,
                           max_tokens: Optional[int] = None) -> Tuple[str, List[Dict], int]:
         resp = _post(

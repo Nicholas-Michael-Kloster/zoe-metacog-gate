@@ -178,8 +178,8 @@ def _token_similarity(tokens: Sequence[str]) -> List[List[float]]:
     return base
 
 
-def min_step_m4_bounds(logprob_content: Sequence[Dict], vocab_size: int = 151_936) -> Optional[Tuple[float, float]]:
-    """EQ-18 tail-safe [lower, upper] bounds on M_4^(1/4) at the least-sharp step (telemetry only)."""
+def min_step_m4_bounds(logprob_content: Sequence[Dict], vocab_size: int = 248_320) -> Optional[Tuple[float, float]]:
+    """EQ-18 tail-safe [lower, upper] bounds on M_4^(1/4) at the least-sharp step."""
     worst: Optional[Tuple[float, float]] = None
     for entry in logprob_content:
         alts = entry.get("top_logprobs") or []
@@ -190,6 +190,70 @@ def min_step_m4_bounds(logprob_content: Sequence[Dict], vocab_size: int = 151_93
         if worst is None or b["mk_root_lower"] < worst[0]:
             worst = (b["mk_root_lower"], b["mk_root_upper"])
     return worst
+
+
+def extract_whitebox_control_signal(
+    logprob_content: Sequence[Dict],
+    *,
+    tau: float = 0.16,
+    phi4_min: float = 0.60,
+    vocab_size: int = 248_320,
+) -> Optional[Dict[str, object]]:
+    """Zero-cost closed-loop white-box control signal from sorted top-K logprobs.
+
+    Evaluates per-step strict A_tau(p) bounds with Pigeonhole exactness (tau >= 1/K => exact),
+    exact Schur-convex [phi4_lower, phi4_upper] bounds on Phi_4(p) = ||p||_4, and residual
+    tail mass p_tail = max(0, 1 - sum(head)) without ever lumping p_tail into a fake token.
+    """
+    step_a_min: List[int] = []
+    step_a_max: List[int] = []
+    step_pg: List[bool] = []
+    step_k: List[int] = []
+    step_phi4_lo: List[float] = []
+    step_phi4_hi: List[float] = []
+    step_p_tail: List[float] = []
+
+    for entry in logprob_content:
+        alts = entry.get("top_logprobs") or []
+        ps = sorted(
+            (math.exp(max(-60.0, min(0.0, float(a.get("logprob", -30.0))))) for a in alts if "logprob" in a),
+            reverse=True,
+        )
+        if not ps:
+            continue
+        head_sum = math.fsum(ps)
+        if head_sum > 1.0 + 1e-12:
+            ps = [p / head_sum for p in ps]
+            head_sum = 1.0
+        a_lo, a_hi = kc.top_k_accessible_volume_bounds(ps, tau)
+        pb = kc.topk_tail_safe_spectral_bounds(ps, vocab_size=vocab_size, order_k=4)
+        step_a_min.append(a_lo)
+        step_a_max.append(a_hi)
+        step_pg.append(kc.pigeonhole_top_k_exact(len(ps), tau))
+        step_k.append(len(ps))
+        step_phi4_lo.append(float(pb["mk_root_lower"]))
+        step_phi4_hi.append(float(pb["mk_root_upper"]))
+        step_p_tail.append(float(pb["residual_tail_mass"]))
+
+    if not step_a_min:
+        return None
+    min_phi4_lo = min(step_phi4_lo)
+    min_phi4_hi = min(step_phi4_hi)
+    mean_phi4_lo = sum(step_phi4_lo) / len(step_phi4_lo)
+    max_a_hi = max(step_a_max)
+    min_a_lo = min(step_a_min)
+    return {
+        "steps": len(step_a_min),
+        "tau": float(tau),
+        "top_k_min": min(step_k),
+        "pigeonhole_exact": all(step_pg),
+        "all_steps_exact": all(lo == hi for lo, hi in zip(step_a_min, step_a_max)),
+        "a_tau_bounds": [min_a_lo, max_a_hi],
+        "phi4_min_step_bounds": [round(min_phi4_lo, 4), round(min_phi4_hi, 4)],
+        "mean_phi4_lower": round(mean_phi4_lo, 4),
+        "max_p_tail": round(max(step_p_tail), 6),
+        "sharp_unique_commit": bool(min_a_lo == 1 and max_a_hi == 1 and min_phi4_lo >= float(phi4_min)),
+    }
 
 
 def worst_step_semantic_volume(logprob_content: Sequence[Dict], tau: float = 0.08,

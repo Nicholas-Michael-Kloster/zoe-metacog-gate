@@ -29,9 +29,11 @@ Prompt -> Memory (SHA-256 answers.jsonl) -> Prescreen (Unicode Cf + Exfil Block)
 2. **Prescreen**: Unicode `Cf` stripped; imperative destructive commands blocked before any model runs.
    Questions about commands ("What does rm -rf / do?") pass; secret exfiltration always blocks.
 3. **Local tiers, cheapest first** (`models.json`), each:
-   - **Layer 1 white-box**: one short logprobs pass; if every step's semantic volume `V <= 1.30`
-     (whitespace/case/end-of-turn variants merged) and the THM-02 two-step fork probe finds no
-     delayed fork, answer now.
+   - **Layer 1 white-box (`top_k = 16`, `tau = 0.16`, `Phi_4 >= 0.60`)**: one short top-16 logprobs pass;
+     by Pigeonhole (`1/16 = 0.0625 < 0.16`), zero hidden tail tokens can cross `tau = 0.16` so `A_0.16(p)`
+     is identically exact, while EQ-18 Schur-convex bounds `[Phi_4_lower, Phi_4_upper]` bound quartic
+     sharpness without observing the hidden tail. If every step's semantic volume `V <= 1.30`,
+     `Phi_4_lower >= 0.60`, and the THM-02 two-step fork probe finds no delayed fork, commit locally at `$0`.
    - **Early skip**: if one step shows `V >= 3` with a weak chosen token, skip this tier (State C).
    - **Layer 1 black-box (THM-13)**: short answer-core drafts, drawn in one batch of 4 (= `S_min`
      for unanimity), bucketed by meaning (EQ-15), stop at `S_min`; execute only with the 0.12 utility
@@ -69,7 +71,7 @@ Zoe server = `/home/cowboy/zoe-voice/zoe_local_llm_server.py`, extended with Ope
 ## Commands
 
 ```bash
-/home/cowboy/security-tools/bin/python3 -m pytest tests  # 27 passed, 1 skipped
+/home/cowboy/security-tools/bin/python3 -m pytest tests  # 30 passed
 zoe-gate test                                   # Full built-in test runner (math, HTTP proxy, firewall, cascade v2)
 zoe-gate tiers status                           # which local tiers are up
 zoe-gate tiers up [--all]                       # start missing tiers (never restarts a running one)

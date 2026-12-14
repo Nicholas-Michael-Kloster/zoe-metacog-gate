@@ -207,8 +207,25 @@ def accessible_momentum(a_t: int, a_tm1: int) -> int:
     return int(a_t) - int(a_tm1)
 
 
+def pigeonhole_top_k_exact(k: int, tau: float) -> bool:
+    """True when Pigeonhole guarantees zero hidden tail token can exceed tau.
+
+    Since 1 >= sum_{i=1}^K p_i >= K * p_K, every hidden tail coordinate satisfies
+    p_j <= p_K <= 1/K <= tau whenever tau >= 1/K (e.g. K=16, tau=0.16 => 1/16=0.0625 < 0.16).
+    """
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+        return False
+    if tau <= 0.0 or tau >= 1.0:
+        return False
+    return float(tau) >= (1.0 / float(k)) - 1e-15
+
+
 def top_k_accessible_volume_bounds(top_k_probs: Sequence[float], tau: float) -> Tuple[int, int]:
-    """Shim 3: Exact [A_min, A_max] bounds from truncated top-K API logprobs."""
+    """Shim 3: Exact [A_min, A_max] bounds from truncated top-K API logprobs.
+
+    By Pigeonhole, whenever tau >= 1/K (e.g. K=16, tau=0.16), zero hidden tail tokens
+    can exceed tau and A_tau(p) is identically exact (a_min == a_max).
+    """
     if not top_k_probs:
         return 0, markov_cap(tau) if tau > 0 else 0
     vals = sorted((float(x) for x in top_k_probs), reverse=True)
@@ -216,12 +233,65 @@ def top_k_accessible_volume_bounds(top_k_probs: Sequence[float], tau: float) -> 
     p_rem = max(0.0, 1.0 - math.fsum(vals))
     p_k = vals[-1]
     upper_each = min(p_k, p_rem)
-    if upper_each <= tau or tau <= 0.0:
+    if pigeonhole_top_k_exact(len(vals), tau) or upper_each <= tau or tau <= 0.0:
         return a_min, a_min
     extra = int(math.ceil(p_rem / max(tau, 1e-12))) - 1
     while extra > 0 and extra * tau >= p_rem:
         extra -= 1
     return a_min, a_min + max(0, extra)
+
+
+def normalized_brier_tail_bounds(
+    top_probs: Sequence[float],
+    reference_probs: Sequence[float],
+    *,
+    vocab_size: int = 248_320,
+) -> Dict[str, object]:
+    """1-Lipschitz (in l_1) normalized Brier divergence D_K(p, r) = 0.5 * ||p - r||_2^2 with top-K tail bounds.
+
+    When reference r is supported inside the observed top-K indices (r_j = 0 for all j > K),
+    the hidden tail term reduces to 0.5 * sum_{j>K} p_j^2, which is strictly Schur-convex and
+    admits exact closed-form [dk_lower, dk_upper] bounds over p_tail capped at min(p_K, p_tail).
+    """
+    p_head = [max(0.0, float(x)) for x in top_probs]
+    r_head = [max(0.0, float(x)) for x in reference_probs]
+    if not p_head or len(p_head) != len(r_head):
+        raise ValueError("top_probs and reference_probs must be non-empty and equal length")
+    p_sum = math.fsum(p_head)
+    if p_sum > 1.0 + 1e-12:
+        p_head = [x / p_sum for x in p_head]
+        p_sum = 1.0
+    p_tail = max(0.0, 1.0 - p_sum)
+    ref_tail = max(0.0, 1.0 - math.fsum(r_head))
+    ref_supported_on_topk = ref_tail <= 1e-9
+
+    head_sq = math.fsum((p - r) ** 2 for p, r in zip(p_head, r_head))
+    p_k = min(p_head)
+    rem_n = max(1, int(vocab_size) - len(p_head))
+    min_tail_sq = (p_tail ** 2) / float(rem_n) if p_tail > 0.0 else 0.0
+    cap = min(p_k, p_tail)
+    if cap <= 1e-15 or p_tail <= 1e-15:
+        max_tail_sq = 0.0
+    else:
+        slots = int(math.floor(p_tail / cap))
+        rem = max(0.0, p_tail - slots * cap)
+        max_tail_sq = slots * (cap ** 2) + (rem ** 2)
+
+    if ref_supported_on_topk:
+        dk_lo = 0.5 * (head_sq + min_tail_sq)
+        dk_hi = 0.5 * (head_sq + max_tail_sq)
+    else:
+        dk_lo = 0.5 * head_sq
+        dk_hi = 0.5 * (head_sq + max_tail_sq + (ref_tail ** 2))
+    return {
+        "dk_lower": dk_lo,
+        "dk_upper": dk_hi,
+        "bound_width": max(0.0, dk_hi - dk_lo),
+        "p_tail": p_tail,
+        "ref_tail": ref_tail,
+        "ref_supported_on_topk": ref_supported_on_topk,
+        "lipschitz_l1_constant": 1.0,
+    }
 
 
 def topk_tail_safe_spectral_bounds(
