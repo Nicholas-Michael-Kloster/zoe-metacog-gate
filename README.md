@@ -1,8 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/core-Python%20Stdlib%20%7C%20C99%20%7C%20Rust-53A4C2?style=flat-square&labelColor=0E1012" alt="Python Stdlib, C99, Rust">
-  <img src="https://img.shields.io/badge/tests-27%20passed%20(1%20skipped)-E9E3D3?style=flat-square&labelColor=0E1012" alt="27 passed, 1 skipped">
-  <img src="https://img.shields.io/badge/cascade-2.57x%20-%2018.96x%20speedup-53A4C2?style=flat-square&labelColor=0E1012" alt="2.57x to 18.96x speedup">
-  <img src="https://img.shields.io/badge/license-GPL--3.0-2E6E86?style=flat-square&labelColor=0E1012" alt="GPL-3.0">
+  <img src="https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey" alt="Profile views">
 </p>
 
 # Zoe Metacognition Gate (`zoe-metacog-gate`)
