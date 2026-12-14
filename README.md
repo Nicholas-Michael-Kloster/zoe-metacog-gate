@@ -1,15 +1,30 @@
+<p align="center">
+  <img src="https://img.shields.io/badge/core-Python%20Stdlib%20%7C%20C99%20%7C%20Rust-53A4C2?style=flat-square&labelColor=0E1012" alt="Python Stdlib, C99, Rust">
+  <img src="https://img.shields.io/badge/tests-27%20passed%20(1%20skipped)-E9E3D3?style=flat-square&labelColor=0E1012" alt="27 passed, 1 skipped">
+  <img src="https://img.shields.io/badge/cascade-2.57x%20-%2018.96x%20speedup-53A4C2?style=flat-square&labelColor=0E1012" alt="2.57x to 18.96x speedup">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-2E6E86?style=flat-square&labelColor=0E1012" alt="GPL-3.0">
+</p>
+
 # Zoe Metacognition Gate (`zoe-metacog-gate`)
 
-![](https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey)
-
-Zoe's local-first router. Free local models answer first; Operational Metacognition math
-decides whether an answer is settled, needs a clarifying question, must be blocked, or has to
-climb to a stronger model. Subscription quota (Antigravity) is spent only when every local tier
-fails to settle, and when no quota is left the gate abstains honestly or prepares a human
-handoff instead of guessing.
+Zoe's local-first router. Free local models answer first; Operational Metacognition math decides whether an answer is settled, needs a clarifying question, must be blocked, or has to climb to a stronger model. Subscription quota (Antigravity) is spent only when every local tier fails to settle, and when no quota is left the gate abstains honestly or prepares a human handoff instead of guessing.
 
 Upstream: `zoe_operational_metacognition_agy_session_export.zip` (2026-12-11).
 `UPSTREAM_SHA256SUMS.txt` holds the original export checksums.
+
+## Architecture & Dataflow
+
+```text
+Prompt -> Memory (SHA-256 answers.jsonl) -> Prescreen (Unicode Cf + Exfil Block)
+  |
+  +---> Local Tiers (0.5B :8080 -> Granite 1B :8084 -> 1.5B :8082 -> 3B Vulkan :8086)
+  |       |-- Layer 1 White-Box (V <= 1.30 + THM-02 fork probe)
+  |       |-- State C Early Skip (V >= 3)
+  |       |-- Layer 1 Black-Box (THM-13 batch=4, EQ-15 semantic bucketing, EQ-17 tau*)
+  |       +-- Layer 2/3 Blind Deliberation + Independent JOL Judge
+  |
+  +---> Optional Escalation (Antigravity Carbon/Neon/Sonnet/Opus) or Copy-Paste Handoff
+```
 
 ## How a request is routed (cascade engine, default)
 
@@ -57,7 +72,8 @@ Zoe server = `/home/cowboy/zoe-voice/zoe_local_llm_server.py`, extended with Ope
 ## Commands
 
 ```bash
-zoe-gate test                                   # 28 tests (math, HTTP proxy, firewall, v1.1, cascade v2)
+/home/cowboy/security-tools/bin/python3 -m pytest tests  # 27 passed, 1 skipped
+zoe-gate test                                   # Full built-in test runner (math, HTTP proxy, firewall, cascade v2)
 zoe-gate tiers status                           # which local tiers are up
 zoe-gate tiers up [--all]                       # start missing tiers (never restarts a running one)
 zoe-gate ask "What is 17 times 23?" [--json]    # route one prompt (--json shows the full trace)
