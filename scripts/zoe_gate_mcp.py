@@ -80,6 +80,23 @@ def tool_stats(_args: Dict[str, Any]) -> Dict[str, Any]:
     return LedgerStore(LEDGER_PATH).summary()
 
 
+def tool_lcb_breaker(args: Dict[str, Any]) -> Dict[str, Any]:
+    """Zero-text Layer 8 LCB 8b/6b hardware tool circuit breaker (0 cloud tokens)."""
+    import subprocess
+    tool_name = str(args.get("tool") or "").strip()
+    if not tool_name:
+        raise ValueError("tool is required")
+    b0 = str(args.get("b0") or "1E").strip()
+    b1 = str(args.get("b1") or "A5").strip()
+    scope = str(args.get("scope") or "workspace").strip()
+    cmd = ["/home/cowboy/bin/gem-lcb-gate", "--frame", b0, b1, "--tool", tool_name, "--scope", scope, "--json"]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=10.0, check=False)
+    verdict = json.loads(r.stdout) if r.stdout.strip().startswith("{") else {"allowed": False, "error": r.stderr}
+    verdict["exit_code"] = r.returncode
+    verdict["constitutional"] = kc.CONSTITUTIONAL_FLAGS
+    return verdict
+
+
 TOOLS = [
     {
         "name": "zoe_gate_ask",
@@ -104,8 +121,27 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "zoe_gate_stats", "description": "Shared routing ledger: requests handled locally, tokens saved.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {
+        "name": "zoe_gate_lcb_breaker",
+        "description": "Zero-text Layer 8 LCB 8b/6b hardware tool circuit breaker (drives C99 libdri_lcb_8b6b.so cap_mask 0x03/0x01/0x00).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "tool": {"type": "string", "description": "Tool action to authorize (e.g. read_file, write_file, shell_exec)."},
+                "b0": {"type": "string", "default": "1E", "description": "First 8b/6b wire hex byte."},
+                "b1": {"type": "string", "default": "A5", "description": "Second 8b/6b wire hex byte."},
+                "scope": {"type": "string", "default": "workspace", "description": "Target scope label."},
+            },
+            "required": ["tool"],
+        },
+    },
 ]
-_DISPATCH = {"zoe_gate_ask": tool_ask, "zoe_gate_tiers": tool_tiers, "zoe_gate_stats": tool_stats}
+_DISPATCH = {
+    "zoe_gate_ask": tool_ask,
+    "zoe_gate_tiers": tool_tiers,
+    "zoe_gate_stats": tool_stats,
+    "zoe_gate_lcb_breaker": tool_lcb_breaker,
+}
 
 
 def handle_request(req: Dict[str, Any]) -> Dict[str, Any] | None:
